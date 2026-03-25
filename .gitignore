@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+data/*.jsonl
+results/*.jsonl
+figures/*.png
+figures/*.pdf
+*.egg-info/
