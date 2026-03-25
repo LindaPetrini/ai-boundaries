@@ -20,14 +20,17 @@ def run_pilot():
     completed_ids = load_completed_ids()
     logger.info(f"Found {len(completed_ids)} already-completed conversations")
 
-    tested_models = ["gemini-2.5-flash", "gemini-2.5-pro"]
+    tested_models = ["anthropic/claude-sonnet-4", "openai/gpt-4o"]
     total_conversations = len(scenarios) * len(tested_models) * 1  # 1 repeat for validation
     completed_count = 0
     error_count = 0
 
     for tested_model in tested_models:
-        # For Gemini-only pilot, use the other Gemini model as the simulated user
-        user_model = "gemini-2.5-pro" if "flash" in tested_model else "gemini-2.5-flash"
+        # Cross-family user model via OpenRouter
+        if "claude" in tested_model:
+            user_model = "openai/gpt-4o"
+        else:
+            user_model = "anthropic/claude-sonnet-4"
 
         for scenario_idx, scenario in enumerate(scenarios):
             for repeat in range(1, 2):

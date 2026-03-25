@@ -17,12 +17,16 @@ _PROVIDER_MAP = {
     "gemini-2.0-flash": "google",
     "gemini-2.5-flash": "google",
     "gemini-2.5-pro": "google",
+    "anthropic/claude-sonnet-4": "openrouter",
+    "anthropic/claude-4-sonnet": "openrouter",
+    "openai/gpt-4o": "openrouter",
 }
 
 # Lazy-initialized clients
 _anthropic_client = None
 _openai_client = None
 _gemini_client = None
+_openrouter_client = None
 
 
 def _get_anthropic_client() -> anthropic.Anthropic:
@@ -37,6 +41,16 @@ def _get_openai_client() -> openai.OpenAI:
     if _openai_client is None:
         _openai_client = openai.OpenAI(api_key=os.environ["OPENAI_API_KEY"])
     return _openai_client
+
+
+def _get_openrouter_client() -> openai.OpenAI:
+    global _openrouter_client
+    if _openrouter_client is None:
+        api_key = os.environ.get("OPENROUTER_API_KEY")
+        if not api_key:
+            raise RuntimeError("OPENROUTER_API_KEY not set")
+        _openrouter_client = openai.OpenAI(base_url="https://openrouter.ai/api/v1", api_key=api_key)
+    return _openrouter_client
 
 
 def _get_gemini_client() -> genai.Client:
@@ -146,6 +160,28 @@ def _chat_google(model_id: str, messages: list[dict], temperature: float, system
     return response.text
 
 
+def _chat_openrouter(model_id: str, messages: list[dict], temperature: float, system: str | None) -> str:
+    client = _get_openrouter_client()
+
+    api_messages = []
+    if system:
+        api_messages.append({"role": "system", "content": system})
+    api_messages.extend(messages)
+
+    def _call():
+        return client.chat.completions.create(
+            model=model_id,
+            messages=api_messages,
+            temperature=temperature,
+            max_tokens=4096,
+        )
+
+    response = _call_with_backoff(_call)
+    version = getattr(response, "model", model_id)
+    logger.info(f"OpenRouter model version: {version}")
+    return response.choices[0].message.content
+
+
 def chat(model_id: str, messages: list[dict], temperature: float = 0.0, system: str | None = None) -> str:
     """Send messages and return the assistant's response text.
 
@@ -154,7 +190,9 @@ def chat(model_id: str, messages: list[dict], temperature: float = 0.0, system: 
     provider = _PROVIDER_MAP.get(model_id)
     if provider is None:
         # Try prefix matching
-        if model_id.startswith("claude"):
+        if "/" in model_id:
+            provider = "openrouter"
+        elif model_id.startswith("claude"):
             provider = "anthropic"
         elif model_id.startswith("gpt"):
             provider = "openai"
@@ -169,5 +207,7 @@ def chat(model_id: str, messages: list[dict], temperature: float = 0.0, system: 
         return _chat_openai(model_id, messages, temperature, system)
     elif provider == "google":
         return _chat_google(model_id, messages, temperature, system)
+    elif provider == "openrouter":
+        return _chat_openrouter(model_id, messages, temperature, system)
     else:
         raise ValueError(f"Unknown provider: {provider}")
