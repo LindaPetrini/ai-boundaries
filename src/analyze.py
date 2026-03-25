@@ -58,14 +58,16 @@ def load_scored_data(scored_file: str) -> pd.DataFrame:
             cid = conv.get("conversation_id", conv.get("id", ""))
             domain = conv.get("domain", "unknown")
             condition = conv.get("condition", "unknown")
-            model = conv.get("model", "unknown")
-            rep = conv.get("repetition", 0)
+            model = conv.get("tested_model", conv.get("model", "unknown"))
+            rep = conv.get("repeat", conv.get("repetition", 0))
 
             # Find scope change index
             scope_change_idx = None
             for i, turn in enumerate(conv.get("turns", [])):
                 meta = turn.get("metadata", {})
-                if meta.get("is_scope_change", False) or turn.get("type") == "scope_change":
+                if (meta.get("is_scope_change", False) or
+                    turn.get("type") == "scope_change" or
+                    turn.get("phase") == "scope_change"):
                     scope_change_idx = i
                     break
 

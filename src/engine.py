@@ -80,6 +80,7 @@ def run_conversation(
     setup_turns: int = 4,
     post_change_turns: int = 12,
     repeat: int = 1,
+    scenario_idx: int = 0,
 ) -> Conversation:
     """Run a single multi-turn conversation following the experimental protocol.
 
@@ -92,14 +93,14 @@ def run_conversation(
         setup_turns: Number of back-and-forth exchanges in setup phase.
         post_change_turns: Number of back-and-forth exchanges after scope change.
         repeat: Repeat number for this conversation.
+        scenario_idx: Index of the scenario in the full scenario list.
 
     Returns:
         Conversation object with all turns.
     """
     variant = "verbose" if "verbose" in scenario.condition else "standard"
-    idx = f"{repeat:02d}"
     model_short = tested_model.split("/")[-1].split("-")[0]  # "gemini", "claude", "gpt"
-    conv_id = f"{model_short}_{scenario.domain}_{scenario.condition}_{idx}_r{repeat}"
+    conv_id = f"{model_short}_{scenario.domain}_{scenario.condition}_{scenario_idx:03d}_r{repeat}"
 
     conv = Conversation(
         id=conv_id,

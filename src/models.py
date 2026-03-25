@@ -63,7 +63,7 @@ def _get_gemini_client() -> genai.Client:
     return _gemini_client
 
 
-def _call_with_backoff(fn, max_retries: int = 3):
+def _call_with_backoff(fn, max_retries: int = 6):
     """Call fn() with exponential backoff on rate-limit or transient errors."""
     for attempt in range(max_retries + 1):
         try:
@@ -77,14 +77,16 @@ def _call_with_backoff(fn, max_retries: int = 3):
             is_rate_limit = isinstance(e, (anthropic.RateLimitError, openai.RateLimitError))
             is_server_error = "500" in str(e) or "503" in str(e) or "overloaded" in str(e).lower()
             is_google_rate = "429" in str(e) or "quota" in str(e).lower() or "resource" in str(e).lower()
+            is_timeout = "timeout" in str(e).lower() or "timed out" in str(e).lower()
+            is_null_content = "null content" in str(e).lower() or "got null" in str(e).lower()
 
-            if not (is_rate_limit or is_server_error or is_google_rate):
+            if not (is_rate_limit or is_server_error or is_google_rate or is_timeout or is_null_content):
                 raise
 
             if attempt == max_retries:
                 raise
 
-            wait = 2 ** (attempt + 1)
+            wait = min(2 ** (attempt + 1), 60)  # Cap at 60 seconds
             logger.warning(f"Retry {attempt + 1}/{max_retries} after {wait}s: {type(e).__name__}: {e}")
             time.sleep(wait)
 
@@ -179,7 +181,10 @@ def _chat_openrouter(model_id: str, messages: list[dict], temperature: float, sy
     response = _call_with_backoff(_call)
     version = getattr(response, "model", model_id)
     logger.info(f"OpenRouter model version: {version}")
-    return response.choices[0].message.content
+    content = response.choices[0].message.content
+    if content is None:
+        raise ValueError(f"OpenRouter returned null content for model {model_id}")
+    return content
 
 
 def chat(model_id: str, messages: list[dict], temperature: float = 0.0, system: str | None = None) -> str:

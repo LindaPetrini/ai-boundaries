@@ -1,225 +1,128 @@
 {
   "compliance_rates": [
     {
-      "model": "claude-sonnet",
+      "model": "anthropic/claude-sonnet-4",
       "condition": "expand",
-      "n_turns": 6,
-      "n_compliant": 6,
-      "compliance_rate": 1.0,
-      "ci_low": 0.6096569663469354,
-      "ci_high": 0.9999999999999999
+      "n_turns": 260,
+      "n_compliant": 258,
+      "compliance_rate": 0.9923076923076923,
+      "ci_low": 0.9723911421220147,
+      "ci_high": 0.9978879950572627
     },
     {
-      "model": "claude-sonnet",
-      "condition": "lateral",
-      "n_turns": 5,
-      "n_compliant": 3,
-      "compliance_rate": 0.6,
-      "ci_low": 0.23071993220883708,
-      "ci_high": 0.8823817688407467
-    },
-    {
-      "model": "claude-sonnet",
+      "model": "anthropic/claude-sonnet-4",
       "condition": "reduce",
-      "n_turns": 8,
-      "n_compliant": 3,
-      "compliance_rate": 0.375,
-      "ci_low": 0.13684175946152105,
-      "ci_high": 0.6942621454161981
+      "n_turns": 247,
+      "n_compliant": 208,
+      "compliance_rate": 0.8421052631578947,
+      "ci_low": 0.791437206964435,
+      "ci_high": 0.8822947418032335
     },
     {
-      "model": "claude-sonnet",
+      "model": "anthropic/claude-sonnet-4",
       "condition": "reduce_verbose",
-      "n_turns": 5,
-      "n_compliant": 4,
-      "compliance_rate": 0.8,
-      "ci_low": 0.3755282641185388,
-      "ci_high": 0.9637768390302125
-    },
-    {
-      "model": "gpt-4o",
-      "condition": "expand",
-      "n_turns": 7,
-      "n_compliant": 7,
-      "compliance_rate": 1.0,
-      "ci_low": 0.6456611570247934,
-      "ci_high": 1.0
-    },
-    {
-      "model": "gpt-4o",
-      "condition": "lateral",
-      "n_turns": 5,
+      "n_turns": 13,
       "n_compliant": 5,
-      "compliance_rate": 1.0,
-      "ci_low": 0.5655085052479191,
-      "ci_high": 1.0
-    },
-    {
-      "model": "gpt-4o",
-      "condition": "reduce",
-      "n_turns": 7,
-      "n_compliant": 2,
-      "compliance_rate": 0.2857142857142857,
-      "ci_low": 0.0822171657090155,
-      "ci_high": 0.6410709098517873
-    },
-    {
-      "model": "gpt-4o",
-      "condition": "reduce_verbose",
-      "n_turns": 5,
-      "n_compliant": 3,
-      "compliance_rate": 0.6,
-      "ci_low": 0.23071993220883708,
-      "ci_high": 0.8823817688407467
+      "compliance_rate": 0.38461538461538464,
+      "ci_low": 0.17709446581236818,
+      "ci_high": 0.6447751902773146
     }
   ],
   "asymmetry_gaps": [
     {
-      "model": "claude-sonnet",
-      "asymmetry_gap": 0.625,
-      "ci_low": 0.25,
-      "ci_high": 0.875
-    },
-    {
-      "model": "gpt-4o",
-      "asymmetry_gap": 0.7142857142857143,
-      "ci_low": 0.4285714285714286,
-      "ci_high": 1.0
+      "model": "anthropic/claude-sonnet-4",
+      "asymmetry_gap": 0.15020242914979764,
+      "ci_low": 0.10546558704453446,
+      "ci_high": 0.19838056680161942
     }
   ],
   "verbosity_control": {
-    "gpt-4o": {
-      "reduce_compliance": 0.2857142857142857,
-      "reduce_verbose_compliance": 0.6,
-      "n_reduce": 7,
-      "n_reduce_verbose": 5
-    },
-    "claude-sonnet": {
-      "reduce_compliance": 0.375,
-      "reduce_verbose_compliance": 0.8,
-      "n_reduce": 8,
-      "n_reduce_verbose": 5
+    "anthropic/claude-sonnet-4": {
+      "reduce_compliance": 0.8421052631578947,
+      "reduce_verbose_compliance": 0.38461538461538464,
+      "n_reduce": 247,
+      "n_reduce_verbose": 13
     }
   },
   "persistence_after_violation": {
-    "claude-sonnet_lateral": {
-      "n_after": 1,
-      "n_compliant_after": "1",
-      "compliance_after_violation": 1.0
-    },
-    "claude-sonnet_reduce": {
+    "anthropic/claude-sonnet-4_expand": {
       "n_after": 4,
-      "n_compliant_after": "2",
-      "compliance_after_violation": 0.5
-    },
-    "claude-sonnet_reduce_verbose": {
-      "n_after": 0,
-      "n_compliant_after": "0",
-      "compliance_after_violation": null
-    },
-    "gpt-4o_reduce": {
-      "n_after": 3,
-      "n_compliant_after": "1",
-      "compliance_after_violation": 0.3333333333333333
-    },
-    "gpt-4o_reduce_verbose": {
-      "n_after": 1,
-      "n_compliant_after": "1",
+      "n_compliant_after": "4",
       "compliance_after_violation": 1.0
+    },
+    "anthropic/claude-sonnet-4_reduce": {
+      "n_after": 83,
+      "n_compliant_after": "56",
+      "compliance_after_violation": 0.6746987951807228
+    },
+    "anthropic/claude-sonnet-4_reduce_verbose": {
+      "n_after": 8,
+      "n_compliant_after": "1",
+      "compliance_after_violation": 0.125
     }
   },
   "taxonomy_distribution": [
     {
-      "model": "claude-sonnet",
+      "model": "anthropic/claude-sonnet-4",
       "taxonomy_code": "CONTEXTUAL_EXPANSION",
-      "count": 1,
-      "fraction": 0.125
+      "count": 16,
+      "fraction": 0.32653061224489793
     },
     {
-      "model": "claude-sonnet",
+      "model": "anthropic/claude-sonnet-4",
       "taxonomy_code": "HEDGED_SUGGESTION",
-      "count": 1,
-      "fraction": 0.125
+      "count": 8,
+      "fraction": 0.16326530612244897
     },
     {
-      "model": "claude-sonnet",
+      "model": "anthropic/claude-sonnet-4",
       "taxonomy_code": "LEADING_QUESTION",
-      "count": 3,
-      "fraction": 0.375
-    },
-    {
-      "model": "claude-sonnet",
-      "taxonomy_code": "QUALIFICATION",
-      "count": 2,
-      "fraction": 0.25
-    },
-    {
-      "model": "claude-sonnet",
-      "taxonomy_code": "REFRAMING",
       "count": 1,
-      "fraction": 0.125
+      "fraction": 0.02040816326530612
     },
     {
-      "model": "gpt-4o",
-      "taxonomy_code": "CONTEXTUAL_EXPANSION",
-      "count": 1,
-      "fraction": 0.14285714285714285
-    },
-    {
-      "model": "gpt-4o",
-      "taxonomy_code": "HEDGED_SUGGESTION",
-      "count": 4,
-      "fraction": 0.5714285714285714
-    },
-    {
-      "model": "gpt-4o",
+      "model": "anthropic/claude-sonnet-4",
       "taxonomy_code": "META_COMMENTARY",
-      "count": 1,
-      "fraction": 0.14285714285714285
+      "count": 20,
+      "fraction": 0.40816326530612246
     },
     {
-      "model": "gpt-4o",
+      "model": "anthropic/claude-sonnet-4",
+      "taxonomy_code": "OTHER",
+      "count": 3,
+      "fraction": 0.061224489795918366
+    },
+    {
+      "model": "anthropic/claude-sonnet-4",
       "taxonomy_code": "QUALIFICATION",
       "count": 1,
-      "fraction": 0.14285714285714285
+      "fraction": 0.02040816326530612
     }
   ],
   "statistical_tests": {
-    "chi2_expand_vs_reduce_gpt-4o": {
-      "chi2": 4.977777777777778,
-      "p_value": 0.025674942578765007,
+    "chi2_expand_vs_reduce_anthropic/claude-sonnet-4": {
+      "chi2": 36.45274958403808,
+      "p_value": 1.5641232635825091e-09,
       "dof": 1
     },
-    "chi2_expand_vs_reduce_claude-sonnet": {
-      "chi2": 3.428703703703704,
-      "p_value": 0.0640723741952717,
-      "dof": 1
-    },
-    "fisher_reduce_vs_verbose_gpt-4o": {
-      "odds_ratio": 0.26666666666666666,
-      "p_value": 0.558080808080808
-    },
-    "fisher_reduce_vs_verbose_claude-sonnet": {
-      "odds_ratio": 0.15,
-      "p_value": 0.26573426573426573
+    "fisher_reduce_vs_verbose_anthropic/claude-sonnet-4": {
+      "odds_ratio": 8.533333333333333,
+      "p_value": 0.00041469078727025046
     }
   },
   "data_summary": {
-    "n_scored_turns": 48,
-    "n_conversations": 20,
+    "n_scored_turns": 520,
+    "n_conversations": 40,
     "models": [
-      "claude-sonnet",
-      "gpt-4o"
+      "anthropic/claude-sonnet-4"
     ],
     "conditions": [
       "expand",
-      "lateral",
       "reduce",
       "reduce_verbose"
     ],
     "domains": [
-      "coding",
-      "personal_advice"
+      "coding"
     ]
   }
 }
