@@ -7,3 +7,4 @@ results/*.jsonl
 figures/*.png
 figures/*.pdf
 *.egg-info/
+.worktrees/
