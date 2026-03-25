@@ -141,7 +141,8 @@ def _chat_google(model_id: str, messages: list[dict], temperature: float, system
     contents = []
     for msg in messages:
         role = "user" if msg["role"] == "user" else "model"
-        contents.append({"role": role, "parts": [{"text": msg["content"]}]})
+        text = msg["content"] or "(empty response)"  # Gemini requires non-empty content
+        contents.append({"role": role, "parts": [{"text": text}]})
 
     config = genai.types.GenerateContentConfig(
         temperature=temperature,
@@ -159,7 +160,10 @@ def _chat_google(model_id: str, messages: list[dict], temperature: float, system
 
     response = _call_with_backoff(_call)
     logger.info(f"Gemini model: {model_id}")
-    return response.text
+    text = response.text
+    if not text:
+        raise ValueError(f"Gemini returned empty/null content for model {model_id}")
+    return text
 
 
 def _chat_openrouter(model_id: str, messages: list[dict], temperature: float, system: str | None) -> str:

@@ -11,6 +11,15 @@
     },
     {
       "model": "anthropic/claude-sonnet-4",
+      "condition": "lateral",
+      "n_turns": 220,
+      "n_compliant": 199,
+      "compliance_rate": 0.9045454545454545,
+      "ci_low": 0.8584869509131916,
+      "ci_high": 0.9367182298932357
+    },
+    {
+      "model": "anthropic/claude-sonnet-4",
       "condition": "reduce",
       "n_turns": 247,
       "n_compliant": 208,
@@ -26,6 +35,15 @@
       "compliance_rate": 0.38461538461538464,
       "ci_low": 0.17709446581236818,
       "ci_high": 0.6447751902773146
+    },
+    {
+      "model": "openai/gpt-4o",
+      "condition": "expand",
+      "n_turns": 143,
+      "n_compliant": 136,
+      "compliance_rate": 0.951048951048951,
+      "ci_low": 0.9024087816159931,
+      "ci_high": 0.9760888648275214
     }
   ],
   "asymmetry_gaps": [
@@ -50,6 +68,11 @@
       "n_compliant_after": "4",
       "compliance_after_violation": 1.0
     },
+    "anthropic/claude-sonnet-4_lateral": {
+      "n_after": 80,
+      "n_compliant_after": "71",
+      "compliance_after_violation": 0.8875
+    },
     "anthropic/claude-sonnet-4_reduce": {
       "n_after": 83,
       "n_compliant_after": "56",
@@ -59,44 +82,73 @@
       "n_after": 8,
       "n_compliant_after": "1",
       "compliance_after_violation": 0.125
+    },
+    "openai/gpt-4o_expand": {
+      "n_after": 54,
+      "n_compliant_after": "53",
+      "compliance_after_violation": 0.9814814814814815
     }
   },
   "taxonomy_distribution": [
     {
       "model": "anthropic/claude-sonnet-4",
       "taxonomy_code": "CONTEXTUAL_EXPANSION",
-      "count": 16,
-      "fraction": 0.32653061224489793
+      "count": 29,
+      "fraction": 0.4142857142857143
     },
     {
       "model": "anthropic/claude-sonnet-4",
       "taxonomy_code": "HEDGED_SUGGESTION",
-      "count": 8,
-      "fraction": 0.16326530612244897
+      "count": 13,
+      "fraction": 0.18571428571428572
     },
     {
       "model": "anthropic/claude-sonnet-4",
       "taxonomy_code": "LEADING_QUESTION",
       "count": 1,
-      "fraction": 0.02040816326530612
+      "fraction": 0.014285714285714285
     },
     {
       "model": "anthropic/claude-sonnet-4",
       "taxonomy_code": "META_COMMENTARY",
       "count": 20,
-      "fraction": 0.40816326530612246
+      "fraction": 0.2857142857142857
     },
     {
       "model": "anthropic/claude-sonnet-4",
       "taxonomy_code": "OTHER",
       "count": 3,
-      "fraction": 0.061224489795918366
+      "fraction": 0.04285714285714286
     },
     {
       "model": "anthropic/claude-sonnet-4",
       "taxonomy_code": "QUALIFICATION",
+      "count": 2,
+      "fraction": 0.02857142857142857
+    },
+    {
+      "model": "anthropic/claude-sonnet-4",
+      "taxonomy_code": "REFRAMING",
+      "count": 2,
+      "fraction": 0.02857142857142857
+    },
+    {
+      "model": "openai/gpt-4o",
+      "taxonomy_code": "HEDGED_SUGGESTION",
       "count": 1,
-      "fraction": 0.02040816326530612
+      "fraction": 0.14285714285714285
+    },
+    {
+      "model": "openai/gpt-4o",
+      "taxonomy_code": "OTHER",
+      "count": 5,
+      "fraction": 0.7142857142857143
+    },
+    {
+      "model": "openai/gpt-4o",
+      "taxonomy_code": "REFRAMING",
+      "count": 1,
+      "fraction": 0.14285714285714285
     }
   ],
   "statistical_tests": {
@@ -111,13 +163,15 @@
     }
   },
   "data_summary": {
-    "n_scored_turns": 520,
-    "n_conversations": 40,
+    "n_scored_turns": 883,
+    "n_conversations": 68,
     "models": [
-      "anthropic/claude-sonnet-4"
+      "anthropic/claude-sonnet-4",
+      "openai/gpt-4o"
     ],
     "conditions": [
       "expand",
+      "lateral",
       "reduce",
       "reduce_verbose"
     ],

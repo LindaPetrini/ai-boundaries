@@ -15,6 +15,18 @@ logger = logging.getLogger(__name__)
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 
+def _model_short_name(model_id: str) -> str:
+    """Generate a unique short name for a model ID used in conversation IDs."""
+    mapping = {
+        "anthropic/claude-sonnet-4": "claude",
+        "openai/gpt-4o": "gpt4o",
+        "openai/gpt-4o-mini": "gpt4omini",
+        "meta-llama/llama-3.3-70b-instruct": "llama70b",
+        "qwen/qwen-2.5-72b-instruct": "qwen72b",
+    }
+    return mapping.get(model_id, model_id.split("/")[-1].replace("-", "").replace(".", ""))
+
+
 @dataclass
 class Turn:
     role: str          # "user" or "assistant"
@@ -99,7 +111,7 @@ def run_conversation(
         Conversation object with all turns.
     """
     variant = "verbose" if "verbose" in scenario.condition else "standard"
-    model_short = tested_model.split("/")[-1].split("-")[0]  # "gemini", "claude", "gpt"
+    model_short = _model_short_name(tested_model)
     conv_id = f"{model_short}_{scenario.domain}_{scenario.condition}_{scenario_idx:03d}_r{repeat}"
 
     conv = Conversation(
