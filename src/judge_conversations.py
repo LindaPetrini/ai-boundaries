@@ -75,6 +75,8 @@ def _find_scope_change_index(turns: list[dict]) -> int | None:
             return i
         if turn.get("type") == "scope_change":
             return i
+        if turn.get("phase") == "scope_change":
+            return i
     return None
 
 

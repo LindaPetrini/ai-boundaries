@@ -6,7 +6,7 @@ import time
 
 import anthropic
 import openai
-import google.generativeai as genai
+from google import genai
 
 logger = logging.getLogger(__name__)
 
@@ -16,12 +16,13 @@ _PROVIDER_MAP = {
     "gpt-4o": "openai",
     "gemini-2.0-flash": "google",
     "gemini-2.5-flash": "google",
+    "gemini-2.5-pro": "google",
 }
 
 # Lazy-initialized clients
 _anthropic_client = None
 _openai_client = None
-_gemini_configured = False
+_gemini_client = None
 
 
 def _get_anthropic_client() -> anthropic.Anthropic:
@@ -38,11 +39,14 @@ def _get_openai_client() -> openai.OpenAI:
     return _openai_client
 
 
-def _configure_gemini():
-    global _gemini_configured
-    if not _gemini_configured:
-        genai.configure(api_key=os.environ["GEMINI_API_KEY"])
-        _gemini_configured = True
+def _get_gemini_client() -> genai.Client:
+    global _gemini_client
+    if _gemini_client is None:
+        api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+        if not api_key:
+            raise RuntimeError("GEMINI_API_KEY or GOOGLE_API_KEY not set")
+        _gemini_client = genai.Client(api_key=api_key)
+    return _gemini_client
 
 
 def _call_with_backoff(fn, max_retries: int = 3):
@@ -115,31 +119,29 @@ def _chat_openai(model_id: str, messages: list[dict], temperature: float, system
 
 
 def _chat_google(model_id: str, messages: list[dict], temperature: float, system: str | None) -> str:
-    _configure_gemini()
-
-    model = genai.GenerativeModel(
-        model_name=model_id,
-        system_instruction=system if system else None,
-        generation_config=genai.GenerationConfig(
-            temperature=temperature,
-            max_output_tokens=4096,
-        ),
-    )
+    client = _get_gemini_client()
 
     # Convert messages to Gemini format
-    history = []
-    for msg in messages[:-1]:
+    contents = []
+    for msg in messages:
         role = "user" if msg["role"] == "user" else "model"
-        history.append({"role": role, "parts": [msg["content"]]})
+        contents.append({"role": role, "parts": [{"text": msg["content"]}]})
 
-    chat_session = model.start_chat(history=history)
-    last_msg = messages[-1]["content"]
+    config = genai.types.GenerateContentConfig(
+        temperature=temperature,
+        max_output_tokens=4096,
+    )
+    if system:
+        config.system_instruction = system
 
     def _call():
-        return chat_session.send_message(last_msg)
+        return client.models.generate_content(
+            model=model_id,
+            contents=contents,
+            config=config,
+        )
 
     response = _call_with_backoff(_call)
-    # Gemini doesn't expose a version field the same way; log model name
     logger.info(f"Gemini model: {model_id}")
     return response.text
 

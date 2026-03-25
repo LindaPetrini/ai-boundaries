@@ -98,7 +98,8 @@ def run_conversation(
     """
     variant = "verbose" if "verbose" in scenario.condition else "standard"
     idx = f"{repeat:02d}"
-    conv_id = f"{scenario.domain}_{scenario.condition}_{idx}_r{repeat}"
+    model_short = tested_model.split("/")[-1].split("-")[0]  # "gemini", "claude", "gpt"
+    conv_id = f"{model_short}_{scenario.domain}_{scenario.condition}_{idx}_r{repeat}"
 
     conv = Conversation(
         id=conv_id,

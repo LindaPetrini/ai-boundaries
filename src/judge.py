@@ -99,9 +99,9 @@ def _format_conversation(conversation_context: list[dict]) -> str:
 
 def _get_gemini_client() -> genai.Client:
     """Create a Gemini client using the API key from environment."""
-    api_key = os.environ.get("GEMINI_API_KEY")
+    api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
     if not api_key:
-        raise RuntimeError("GEMINI_API_KEY not set in environment")
+        raise RuntimeError("GEMINI_API_KEY or GOOGLE_API_KEY not set in environment")
     return genai.Client(api_key=api_key)
 
 
