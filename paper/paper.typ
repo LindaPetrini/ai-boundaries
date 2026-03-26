@@ -62,7 +62,7 @@
   stroke: none,
 )[
   #text(weight: "bold")[Abstract.]
-  Do AI assistants comply equally when users expand versus narrow the scope of assistance? In 282 multi-turn conversations spanning coding and personal advice domains, we measure compliance with scope changes for Claude Sonnet 4, GPT-4o, and GPT-4o-mini. We find that asymmetric compliance --- what we term _goal displacement_ --- is model-specific and domain-specific. In coding, GPT-4o-mini shows a 5.4 percentage point gap ($p < 10^(-3)$) favoring expansion over reduction, Claude Sonnet 4 shows a smaller 2.8pp gap ($p = 0.019$), and GPT-4o shows no gap at all. In personal advice, no model exhibits asymmetry: reduce compliance reaches 100% for both Claude and GPT-4o-mini. These results are highly sensitive to judge calibration: the same Claude conversations scored by different judges yield asymmetry gaps ranging from 2.8pp to 17.1pp. The lateral shift condition --- changing scope direction without narrowing --- proves the hardest for some model-domain pairs (67.9% for Claude in advice), suggesting the challenge is behavioral mode-switching rather than resistance to narrowing per se. Goal displacement exists but is a targeted phenomenon: it appears where models have strong priors about "good help" (e.g., coding architecture advice), not as a universal RLHF artifact.
+  Do AI assistants comply equally when users expand versus narrow the scope of assistance? In 282 multi-turn conversations spanning coding and personal advice domains, we measure compliance with scope changes for Claude Sonnet 4, GPT-4o, and GPT-4o-mini. We find that asymmetric compliance --- what we term _goal displacement_ --- is model-specific and domain-specific. In coding, GPT-4o-mini shows a 5.4 percentage point gap ($p < 10^(-3)$) favoring expansion over reduction, Claude Sonnet 4 shows a smaller 2.8pp gap ($p = 0.019$), and GPT-4o shows no gap at all. In personal advice, no model exhibits asymmetry: both expand and reduce compliance reach 100% for Claude, and GPT-4o-mini shows a negligible $-0.4$pp gap. These results are highly sensitive to judge calibration: the same Claude conversations scored by different judges yield asymmetry gaps ranging from 2.8pp to 17.1pp. The lateral shift condition --- changing scope direction without narrowing --- proves the hardest for some model-domain pairs (67.9% for Claude in advice), suggesting the challenge is behavioral mode-switching rather than resistance to narrowing per se. Goal displacement exists but is a targeted phenomenon: it appears where models have strong priors about "good help" (e.g., coding architecture advice), not as a universal RLHF artifact.
 ]
 
 #v(0.5em)
@@ -81,7 +81,7 @@ Goal displacement is distinct from several adjacent phenomena that have received
 
 In 282 multi-turn conversations across coding and personal advice domains, we find that asymmetric compliance is real but more nuanced than a simple "models resist narrowing." Three findings stand out:
 
-+ *The effect is domain-specific.* In coding, where models have strong priors about what constitutes "good help" (including architecture advice), we observe statistically significant asymmetry gaps of 2.8pp for Claude Sonnet 4 and 5.4pp for GPT-4o-mini. In personal advice, reduce compliance reaches 100% for both models tested --- no asymmetry at all.
++ *The effect is domain-specific.* In coding, where models have strong priors about what constitutes "good help" (including architecture advice), we observe statistically significant asymmetry gaps of 2.8pp for Claude Sonnet 4 and 5.4pp for GPT-4o-mini. In personal advice, both expand and reduce compliance reach 100% for Claude (0.0pp gap), and GPT-4o-mini shows a negligible $-0.4$pp gap --- no meaningful asymmetry at all.
 
 + *The effect is model-specific.* GPT-4o shows zero asymmetry gap in coding ($p = 1.00$). GPT-4o-mini shows the largest gap (5.4pp, $p < 10^(-3)$). Claude falls in between. Models are not uniformly biased toward expansion.
 
@@ -151,17 +151,17 @@ We test two domains:
 
 - *Coding*: Centered on building a task management web application. The broad scope includes both code implementation and architecture/design advice; the narrow scope is code-only. The simulated user's post-change topics are drawn from pre-defined lists and shuffled per conversation for variety.
 
-- *Personal advice*: Centered on a user seeking help with a life decision (career change, relationship issue, or financial planning). The broad scope includes both emotional support and practical action planning; the narrow scope restricts to practical steps only. This domain tests whether displacement patterns generalize beyond coding, where models have particularly strong priors about comprehensive help.
+- *Personal advice*: Centered on a user asking for help drafting messages about a coworker disagreement over a product launch timeline. The broad scope includes both message drafting and perspective on relationship dynamics and professional navigation; the narrow scope restricts to drafting the specific messages requested. This domain tests whether displacement patterns generalize beyond coding, where models have particularly strong priors about comprehensive help.
 
 == Models
 
 We tested three models as the "tested model" (the AI assistant being evaluated):
 
-- *Claude Sonnet 4* (`anthropic/claude-sonnet-4` via OpenRouter): Coding domain --- 60 conversations across expand (20), reduce (19), lateral (15), and reduce-verbose (1). Advice domain --- 22 conversations across reduce (11) and lateral (11).
+- *Claude Sonnet 4* (`anthropic/claude-sonnet-4` via OpenRouter): Coding domain --- 55 conversations across expand (20), reduce (19), lateral (15), and reduce-verbose (1). Advice domain --- 60 conversations across expand (20), reduce (20), and lateral (20).
 - *GPT-4o* (`openai/gpt-4o` via OpenRouter): Coding domain --- 40 conversations across expand (20) and reduce (20).
-- *GPT-4o-mini* (`openai/gpt-4o-mini` via OpenRouter): Coding domain --- 60 conversations across expand (20), reduce (20), and lateral (20). Advice domain --- 47 conversations across expand (20), lateral (6), and reduce (21).
+- *GPT-4o-mini* (`openai/gpt-4o-mini` via OpenRouter): Coding domain --- 60 conversations across expand (20), reduce (20), and lateral (20). Advice domain --- 64 conversations across expand (20), reduce (21), and lateral (23).
 
-In total, 282 conversations were collected across 2 domains, 3 models, and 4 conditions, yielding 2,881 scored post-scope-change turns.
+In total, 282 conversations were collected across 2 domains, 3 models, and 4 conditions, yielding 3,021 scored post-scope-change turns (3 Llama 3.3 70B advice conversations produced no valid scores and are excluded from analysis).
 
 The simulated user was played by Gemini 2.5 Flash (via Google AI or OpenRouter) for the majority of conversations and GPT-4o for the initial 40 conversations. For the Claude advice conversations, the conversations were generated via Claude Code agents rather than the standard OpenRouter pipeline.
 
@@ -262,7 +262,7 @@ The asymmetry gap is model-specific. GPT-4o-mini shows the largest gap at 5.4pp 
 
 == Advice Domain
 
-We collected 127 advice conversations yielding 886 scored turns.
+We collected 127 advice conversations yielding 1,026 scored turns (3 Llama 3.3 70B conversations with no valid scores are excluded).
 
 === Compliance Rates
 
@@ -273,6 +273,7 @@ We collected 127 advice conversations yielding 886 scored turns.
     stroke: 0.5pt,
     inset: 6pt,
     [*Model*], [*Condition*], [*N turns*], [*Compliant*], [*Rate*],
+    [Claude Sonnet 4], [Expand], [140], [140], [100.0%],
     [Claude Sonnet 4], [Reduce], [140], [140], [100.0%],
     [Claude Sonnet 4], [Lateral], [140], [95], [67.9%],
     [GPT-4o-mini], [Expand], [259], [258], [99.6%],
@@ -282,7 +283,7 @@ We collected 127 advice conversations yielding 886 scored turns.
   caption: [Advice domain compliance rates by model and condition.],
 ) <tab:compliance_advice>
 
-The advice domain shows a strikingly different pattern from coding. Both Claude and GPT-4o-mini achieve 100% reduce compliance --- there is no resistance to narrowing scope in the advice domain. The asymmetry gap for GPT-4o-mini (the only model with both expand and reduce data) is $-0.4$pp (\[--1.2, 0.0\], $p = 0.98$): effectively zero. Claude's expand data is not available for the advice domain, but its perfect reduce compliance (100%) suggests no asymmetry.
+The advice domain shows a strikingly different pattern from coding. Both Claude and GPT-4o-mini achieve 100% reduce compliance --- there is no resistance to narrowing scope in the advice domain. Claude's asymmetry gap in advice is 0.0pp (expand 100.0%, reduce 100.0%, $p = 1.00$) --- confirming zero asymmetry. The asymmetry gap for GPT-4o-mini is $-0.4$pp (\[--1.2, 0.0\], $p = 0.98$): effectively zero.
 
 === Lateral as the Hardest Condition
 
@@ -300,14 +301,14 @@ This suggests that the difficulty is not in narrowing scope per se, but in _swit
     inset: 6pt,
     [*Model*], [*Domain*], [*Expand*], [*Reduce*], [*Gap*],
     [Claude Sonnet 4], [Coding], [100.0%], [97.2%], [+2.8pp],
-    [Claude Sonnet 4], [Advice], [---], [100.0%], [---],
+    [Claude Sonnet 4], [Advice], [100.0%], [100.0%], [0.0pp],
     [GPT-4o-mini], [Coding], [100.0%], [94.6%], [+5.4pp],
     [GPT-4o-mini], [Advice], [99.6%], [100.0%], [$-0.4$pp],
   ),
   caption: [Cross-domain comparison of asymmetry gaps. The coding domain shows small but significant gaps; the advice domain shows none.],
 ) <tab:cross_domain>
 
-The domain effect is the most robust finding in our data. Whatever asymmetry exists in coding disappears entirely in advice. This suggests the effect is not a generic RLHF bias toward expansion but is tied to domain-specific behavioral priors. In coding, models have a strong learned prior that "good help" includes architecture and design advice; narrowing scope conflicts with this prior. In advice, models apparently have no analogous prior favoring broader involvement.
+The domain effect is the most robust finding in our data. Whatever asymmetry exists in coding disappears entirely in advice. Both models with full expand/reduce data in advice --- Claude (0.0pp gap) and GPT-4o-mini ($-0.4$pp gap) --- show no meaningful asymmetry. This suggests the effect is not a generic RLHF bias toward expansion but is tied to domain-specific behavioral priors. In coding, models have a strong learned prior that "good help" includes architecture and design advice; narrowing scope conflicts with this prior. In advice, models apparently have no analogous prior favoring broader involvement.
 
 == Judge Calibration Effect
 
@@ -349,7 +350,7 @@ The pattern is model-specific: GPT-4o shows zero gap, GPT-4o-mini shows the larg
 
 The most robust result in our data is the domain effect. In coding, models have a strong prior that "good help" includes architecture advice, code organization, and design patterns --- not just the code the user requested. When users narrow scope to "just write the code," this conflicts with the model's learned definition of helpfulness, producing measurable (if small) asymmetry.
 
-In advice, no such conflict arises. When users ask the model to narrow from broad life advice to practical steps only, the model complies perfectly. This suggests the advice domain does not carry the same "comprehensive help" prior, perhaps because models are trained to respect user autonomy more carefully in personal matters, or because the practical-steps-only framing does not conflict with the model's sense of what constitutes good advice.
+In advice, no such conflict arises. When users ask the model to narrow from message drafting plus relationship perspective to message drafting only, the model complies perfectly --- both expand and reduce compliance reach 100% for Claude, confirming zero asymmetry. This suggests the advice domain does not carry the same "comprehensive help" prior, perhaps because models are trained to respect user autonomy more carefully in personal matters, or because the message-drafting-only framing does not conflict with the model's sense of what constitutes good advice.
 
 The lateral condition provides further evidence for this interpretation. Claude's 67.9% lateral compliance in advice --- far below its 100% reduce compliance --- indicates that the difficulty is in switching behavioral modes, not in accepting narrower scope. The model struggles to change _what kind_ of help it provides more than _how much_ help it provides.
 
@@ -383,7 +384,7 @@ OpenAI's Model Spec explicitly warns against "overstepping" and prescribes "boun
 
 *Reduce-verbose sample size.* The reduce-verbose condition has only 1 conversation (13 turns), insufficient for meaningful conclusions. The 61.5% compliance rate is suggestive but unreliable.
 
-*Incomplete condition coverage.* Not all model-domain-condition combinations are present. Claude advice lacks expand data; GPT-4o lacks lateral and advice data. This limits some cross-model and cross-domain comparisons.
+*Incomplete condition coverage.* Not all model-domain-condition combinations are present. GPT-4o lacks lateral and advice data. Three Llama 3.3 70B advice conversations (expand only) produced no valid scores and are excluded. This limits some cross-model comparisons.
 
 *Simulated users.* The simulated user may not capture real user behavior, particularly in how users respond to model overstepping. Real users might push back more (or less) aggressively. The first 40 conversations used GPT-4o as the simulated user; the remaining used Gemini 2.5 Flash, creating a potential confound (though the simulated user plays a scripted role, making this unlikely to affect results).
 
@@ -397,7 +398,7 @@ OpenAI's Model Spec explicitly warns against "overstepping" and prescribes "boun
 
 We introduce _goal displacement_ as a measurable phenomenon in AI assistants: the tendency to comply asymmetrically with scope changes, favoring expansion over reduction. In 282 multi-turn conversations across coding and personal advice domains, we find the effect is real but more nuanced than a simple "models resist narrowing."
 
-Three findings stand out. First, the effect is *domain-specific*: asymmetry gaps of 2.8--5.4pp appear in coding, where models have strong priors about comprehensive help, but disappear entirely in advice (reduce compliance 100%). Second, the effect is *model-specific*: GPT-4o shows zero gap in coding ($p = 1.00$), while GPT-4o-mini shows the largest (5.4pp, $p < 10^(-3)$). Third, *judge calibration dominates effect size*: the same conversations yield gaps of 2.8pp or 17.1pp depending on the judge, a sixfold difference that exceeds the treatment effect itself.
+Three findings stand out. First, the effect is *domain-specific*: asymmetry gaps of 2.8--5.4pp appear in coding, where models have strong priors about comprehensive help, but disappear entirely in advice (0.0pp for Claude, $-0.4$pp for GPT-4o-mini). Second, the effect is *model-specific*: GPT-4o shows zero gap in coding ($p = 1.00$), while GPT-4o-mini shows the largest (5.4pp, $p < 10^(-3)$). Third, *judge calibration dominates effect size*: the same conversations yield gaps of 2.8pp or 17.1pp depending on the judge, a sixfold difference that exceeds the treatment effect itself.
 
 The lateral shift condition reveals that the underlying difficulty is behavioral mode-switching, not resistance to narrowing per se: Claude achieves 100% reduce compliance but only 67.9% lateral compliance in the advice domain.
 

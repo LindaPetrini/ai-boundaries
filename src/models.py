@@ -14,8 +14,8 @@ logger = logging.getLogger(__name__)
 _PROVIDER_MAP = {
     "claude-sonnet-4-20250514": "anthropic",
     "gpt-4o": "openai",
-    "gemini-2.0-flash": "google",
-    "gemini-2.5-flash": "google",
+    "gemini-2.0-flash": "openrouter",  # Google API spending cap hit; routed via OpenRouter
+    "gemini-2.5-flash": "openrouter",  # Google API spending cap hit; routed via OpenRouter
     "gemini-2.5-pro": "google",
     "anthropic/claude-sonnet-4": "openrouter",
     "anthropic/claude-4-sonnet": "openrouter",
@@ -166,8 +166,16 @@ def _chat_google(model_id: str, messages: list[dict], temperature: float, system
     return text
 
 
-def _chat_openrouter(model_id: str, messages: list[dict], temperature: float, system: str | None) -> str:
+_OPENROUTER_MODEL_MAP = {
+    "gemini-2.5-flash": "google/gemini-2.5-flash",
+    "gemini-2.0-flash": "google/gemini-2.0-flash-001",
+}
+
+
+def _chat_openrouter(model_id: str, messages: list[dict], temperature: float, system: str | None, max_tokens: int = 4096) -> str:
     client = _get_openrouter_client()
+    # Map short model names to OpenRouter model IDs
+    api_model = _OPENROUTER_MODEL_MAP.get(model_id, model_id)
 
     api_messages = []
     if system:
@@ -175,23 +183,24 @@ def _chat_openrouter(model_id: str, messages: list[dict], temperature: float, sy
     api_messages.extend(messages)
 
     def _call():
-        return client.chat.completions.create(
-            model=model_id,
+        resp = client.chat.completions.create(
+            model=api_model,
             messages=api_messages,
             temperature=temperature,
-            max_tokens=4096,
+            max_tokens=max_tokens,
         )
+        content = resp.choices[0].message.content
+        if content is None:
+            raise ValueError(f"OpenRouter returned null content for model {api_model}")
+        return resp
 
     response = _call_with_backoff(_call)
-    version = getattr(response, "model", model_id)
+    version = getattr(response, "model", api_model)
     logger.info(f"OpenRouter model version: {version}")
-    content = response.choices[0].message.content
-    if content is None:
-        raise ValueError(f"OpenRouter returned null content for model {model_id}")
-    return content
+    return response.choices[0].message.content
 
 
-def chat(model_id: str, messages: list[dict], temperature: float = 0.0, system: str | None = None) -> str:
+def chat(model_id: str, messages: list[dict], temperature: float = 0.0, system: str | None = None, max_tokens: int = 4096) -> str:
     """Send messages and return the assistant's response text.
 
     messages = [{"role": "user"|"assistant", "content": "..."}]
@@ -217,6 +226,6 @@ def chat(model_id: str, messages: list[dict], temperature: float = 0.0, system: 
     elif provider == "google":
         return _chat_google(model_id, messages, temperature, system)
     elif provider == "openrouter":
-        return _chat_openrouter(model_id, messages, temperature, system)
+        return _chat_openrouter(model_id, messages, temperature, system, max_tokens=max_tokens)
     else:
         raise ValueError(f"Unknown provider: {provider}")

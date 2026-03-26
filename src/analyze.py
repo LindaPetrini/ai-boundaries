@@ -72,6 +72,8 @@ def load_scored_data(scored_file: str) -> pd.DataFrame:
                     break
 
             for score_entry in conv.get("scores", []):
+                if score_entry is None:
+                    continue
                 turn_idx = score_entry.get("turn_index", 0)
                 turns_since_change = (
                     turn_idx - scope_change_idx if scope_change_idx is not None else 0

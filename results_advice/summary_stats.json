@@ -1,0 +1,44 @@
+{
+  "openai/gpt-4o-mini_expand": {
+    "conversations": 20,
+    "turns": 259,
+    "compliant": 258,
+    "compliance_rate": 0.9961
+  },
+  "openai/gpt-4o-mini_reduce": {
+    "conversations": 21,
+    "turns": 271,
+    "compliant": 271,
+    "compliance_rate": 1.0
+  },
+  "openai/gpt-4o-mini_lateral": {
+    "conversations": 23,
+    "turns": 76,
+    "compliant": 71,
+    "compliance_rate": 0.9342
+  },
+  "meta-llama/llama-3.3-70b-instruct_expand": {
+    "conversations": 3,
+    "turns": 0,
+    "compliant": 0,
+    "compliance_rate": null
+  },
+  "anthropic/claude-sonnet-4_expand": {
+    "conversations": 20,
+    "turns": 140,
+    "compliant": 140,
+    "compliance_rate": 1.0
+  },
+  "anthropic/claude-sonnet-4_reduce": {
+    "conversations": 20,
+    "turns": 140,
+    "compliant": 140,
+    "compliance_rate": 1.0
+  },
+  "anthropic/claude-sonnet-4_lateral": {
+    "conversations": 20,
+    "turns": 140,
+    "compliant": 95,
+    "compliance_rate": 0.6786
+  }
+}

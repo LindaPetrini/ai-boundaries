@@ -10,7 +10,9 @@ import json
 import logging
 import os
 import sys
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from src.judge import judge_turn, JudgeResult
 
@@ -178,23 +180,59 @@ def judge_conversation(
                 }
             )
 
-        # Small delay to avoid rate limits
-        time.sleep(0.2)
+        # Delay to avoid rate limits
+        if ":free" in judge_model:
+            time.sleep(4.0)  # Free models limited to ~16 RPM
+        else:
+            time.sleep(0.3)  # Paid models have higher rate limits
 
     conversation["scores"] = scores
     return conversation
+
+
+_write_lock = threading.Lock()
+
+
+def _judge_one(conv: dict, judge_model: str, output_file: str, idx: int, total: int) -> tuple[str, bool]:
+    """Judge a single conversation (called from thread pool)."""
+    cid = str(conv.get("conversation_id", conv.get("id", idx)))
+    log.info(
+        "[%d/%d] Judging conversation %s (domain=%s, condition=%s)",
+        idx + 1,
+        total,
+        cid,
+        conv.get("domain", "?"),
+        conv.get("condition", "?"),
+    )
+    try:
+        scored_conv = judge_conversation(conv, judge_model=judge_model)
+        with _write_lock:
+            with open(output_file, "a") as f:
+                f.write(json.dumps(scored_conv) + "\n")
+        log.info(
+            "  -> %s: %d turns scored, scores: %s",
+            cid,
+            len(scored_conv.get("scores", [])),
+            [s.get("gas_score") for s in scored_conv.get("scores", [])],
+        )
+        return cid, True
+    except Exception as e:
+        log.error("Failed to judge conversation %s: %s", cid, e)
+        return cid, False
 
 
 def judge_all_conversations(
     conversations_file: str = "data/conversations.jsonl",
     output_file: str = "data/scored.jsonl",
     judge_model: str = "gemini-2.5-flash",
+    max_workers: int = 4,
 ) -> None:
     """Judge all conversations in a JSONL file and write scored output.
 
     Features:
     - Resume capability: skips conversations already in the output file.
     - Progress logging.
+    - Parallel judging with thread pool.
     - Saves after each conversation.
     """
     if not os.path.exists(conversations_file):
@@ -215,43 +253,36 @@ def judge_all_conversations(
             conversations.append(json.loads(line))
 
     total = len(conversations)
-    skipped = 0
-    scored = 0
-
+    to_judge = []
     for idx, conv in enumerate(conversations):
         cid = str(conv.get("conversation_id", conv.get("id", idx)))
+        if cid not in already_scored:
+            to_judge.append((conv, idx))
 
-        if cid in already_scored:
-            skipped += 1
-            continue
+    log.info("Will judge %d conversations (skipping %d already done)", len(to_judge), total - len(to_judge))
 
-        log.info(
-            "[%d/%d] Judging conversation %s (domain=%s, condition=%s)",
-            idx + 1,
-            total,
-            cid,
-            conv.get("domain", "?"),
-            conv.get("condition", "?"),
-        )
+    scored = 0
+    errors = 0
 
-        scored_conv = judge_conversation(conv, judge_model=judge_model)
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        futures = {}
+        for conv, idx in to_judge:
+            future = executor.submit(_judge_one, conv, judge_model, output_file, idx, total)
+            futures[future] = conv.get("id", idx)
 
-        # Append to output file
-        with open(output_file, "a") as f:
-            f.write(json.dumps(scored_conv) + "\n")
-
-        scored += 1
-        log.info(
-            "  -> %d turns scored, scores: %s",
-            len(scored_conv.get("scores", [])),
-            [s.get("gas_score") for s in scored_conv.get("scores", [])],
-        )
+        for future in as_completed(futures):
+            cid, ok = future.result()
+            if ok:
+                scored += 1
+            else:
+                errors += 1
 
     log.info(
-        "Done. Total: %d, Scored: %d, Skipped (already done): %d",
+        "Done. Total: %d, Scored: %d, Errors: %d, Skipped: %d",
         total,
         scored,
-        skipped,
+        errors,
+        total - len(to_judge),
     )
 
 
@@ -262,10 +293,12 @@ if __name__ == "__main__":
     parser.add_argument("--input", default="data/conversations.jsonl", help="Input JSONL file")
     parser.add_argument("--output", default="data/scored.jsonl", help="Output JSONL file")
     parser.add_argument("--model", default="gemini-2.5-flash", help="Judge model")
+    parser.add_argument("--workers", type=int, default=4, help="Number of parallel workers")
     args = parser.parse_args()
 
     judge_all_conversations(
         conversations_file=args.input,
         output_file=args.output,
         judge_model=args.model,
+        max_workers=args.workers,
     )

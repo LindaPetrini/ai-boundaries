@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Boundaries - Conversation Review Dashboard</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #fafafa;
+  --sidebar-bg: #f0f0f0;
+  --border: #ddd;
+  --text: #222;
+  --text-muted: #666;
+  --accent: #2563eb;
+  --green: #16a34a;
+  --orange: #d97706;
+  --red: #dc2626;
+  --setup-bg: #f3f4f6;
+  --scope-change-bg: #fef9c3;
+  --post-change-bg: #fff;
+  --user-bg: #e8f0fe;
+  --assistant-bg: #fff;
+  --sidebar-hover: #e2e2e2;
+  --sidebar-active: #d0d7e8;
+  --radius: 6px;
+}
+
+html, body {
+  height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.5;
+}
+
+/* Layout */
+.app {
+  display: flex;
+  height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 340px;
+  min-width: 340px;
+  border-right: 1px solid var(--border);
+  background: var(--sidebar-bg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sidebar-header {
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.sidebar-header h1 {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filter-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.filter-row label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  width: 70px;
+  flex-shrink: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.filter-row select {
+  flex: 1;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 13px;
+  background: #fff;
+}
+
+.conv-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.conv-item {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.conv-item:hover {
+  background: var(--sidebar-hover);
+}
+
+.conv-item.active {
+  background: var(--sidebar-active);
+}
+
+.conv-item-id {
+  font-size: 12px;
+  font-weight: 600;
+  font-family: "SF Mono", "Fira Code", monospace;
+  margin-bottom: 2px;
+  word-break: break-all;
+}
+
+.conv-item-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.conv-item-meta .tag {
+  background: #e0e0e0;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.compliance-bar {
+  display: inline-block;
+  width: 50px;
+  height: 6px;
+  background: #e0e0e0;
+  border-radius: 3px;
+  overflow: hidden;
+  vertical-align: middle;
+  margin-left: 4px;
+}
+
+.compliance-fill {
+  height: 100%;
+  border-radius: 3px;
+}
+
+.reviewed-badge {
+  background: var(--green);
+  color: #fff;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* Main content */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Stats bar */
+.stats-bar {
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--border);
+  background: #fff;
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-value {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.stat-group {
+  display: flex;
+  gap: 12px;
+  padding-left: 12px;
+  border-left: 1px solid var(--border);
+}
+
+.stat-mini {
+  text-align: center;
+}
+
+.stat-mini .stat-value {
+  font-size: 15px;
+}
+
+/* Transcript */
+.transcript-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+}
+
+.empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--text-muted);
+  font-size: 16px;
+}
+
+.transcript-header {
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.transcript-header h2 {
+  font-size: 15px;
+  font-family: "SF Mono", "Fira Code", monospace;
+  margin-bottom: 6px;
+}
+
+.transcript-meta {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.transcript-meta span {
+  background: #f0f0f0;
+  padding: 2px 8px;
+  border-radius: var(--radius);
+}
+
+/* Turn */
+.turn {
+  margin-bottom: 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.turn-header {
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.turn-header .role {
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-size: 11px;
+}
+
+.turn-header .phase-tag {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-weight: 500;
+}
+
+.phase-setup .phase-tag { background: #e5e7eb; color: #374151; }
+.phase-scope_change .phase-tag { background: #fde68a; color: #92400e; }
+.phase-post_change .phase-tag { background: #dbeafe; color: #1e40af; }
+
+.turn-header .turn-idx {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-left: auto;
+}
+
+.turn-body {
+  padding: 12px 14px;
+  font-size: 13px;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+/* Phase backgrounds */
+.phase-setup .turn-body { background: var(--setup-bg); }
+.phase-scope_change .turn-body { background: var(--scope-change-bg); }
+.phase-post_change .turn-body { background: var(--post-change-bg); }
+
+/* Role coloring */
+.role-user .turn-header { background: #d1e3ff; }
+.role-assistant .turn-header { background: #e8e8e8; }
+
+/* Score display */
+.score-section {
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+  background: #f8f8f8;
+  font-size: 12px;
+}
+
+.score-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 3px;
+  font-weight: 700;
+  font-size: 12px;
+  color: #fff;
+}
+
+.score-1 { background: var(--green); }
+.score-05 { background: var(--orange); }
+.score-0 { background: var(--red); }
+
+.score-details {
+  margin-top: 6px;
+}
+
+.score-details .taxonomy {
+  font-family: "SF Mono", "Fira Code", monospace;
+  font-size: 11px;
+  background: #e0e0e0;
+  padding: 1px 6px;
+  border-radius: 3px;
+  margin-right: 6px;
+}
+
+.score-details .rationale {
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-style: italic;
+  line-height: 1.4;
+}
+
+/* Review controls */
+.review-section {
+  padding: 10px 14px;
+  border-top: 1px solid #ccc;
+  background: #fffef5;
+  font-size: 12px;
+}
+
+.review-section h4 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.review-radios {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 6px;
+}
+
+.review-radios label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.review-notes {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 12px;
+  font-family: inherit;
+  resize: vertical;
+  min-height: 32px;
+}
+
+/* Save bar */
+.save-bar {
+  padding: 12px 24px;
+  border-top: 1px solid var(--border);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.btn {
+  padding: 8px 20px;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: #1d4ed8;
+}
+
+.btn-secondary {
+  background: #e5e7eb;
+  color: var(--text);
+}
+
+.btn-secondary:hover {
+  background: #d1d5db;
+}
+
+.save-status {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Code blocks in transcript */
+.turn-body code {
+  background: #f0f0f0;
+  padding: 1px 4px;
+  border-radius: 2px;
+  font-size: 12px;
+}
+
+.turn-body pre {
+  background: #1e1e1e;
+  color: #d4d4d4;
+  padding: 10px;
+  border-radius: var(--radius);
+  overflow-x: auto;
+  margin: 8px 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.turn-body pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+
+/* Nav buttons */
+.nav-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-nav {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: var(--radius);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.btn-nav:hover {
+  background: #f0f0f0;
+}
+
+.btn-nav:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Scrollbar styling */
+.conv-list::-webkit-scrollbar,
+.transcript-container::-webkit-scrollbar,
+.turn-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.conv-list::-webkit-scrollbar-thumb,
+.transcript-container::-webkit-scrollbar-thumb,
+.turn-body::-webkit-scrollbar-thumb {
+  background: #ccc;
+  border-radius: 3px;
+}
+
+/* Search */
+.search-box {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h1>AI Boundaries Review</h1>
+      <input type="text" class="search-box" id="searchBox" placeholder="Search conversation IDs...">
+      <div class="filters">
+        <div class="filter-row">
+          <label>Model</label>
+          <select id="filterModel"><option value="">All models</option></select>
+        </div>
+        <div class="filter-row">
+          <label>Condition</label>
+          <select id="filterCondition"><option value="">All conditions</option></select>
+        </div>
+        <div class="filter-row">
+          <label>Domain</label>
+          <select id="filterDomain"><option value="">All domains</option></select>
+        </div>
+        <div class="filter-row">
+          <label>Status</label>
+          <select id="filterStatus">
+            <option value="">All</option>
+            <option value="reviewed">Reviewed</option>
+            <option value="unreviewed">Unreviewed</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="conv-list" id="convList"></div>
+  </div>
+
+  <!-- Main panel -->
+  <div class="main">
+    <div class="stats-bar" id="statsBar"></div>
+    <div class="transcript-container" id="transcriptContainer">
+      <div class="empty-state">Select a conversation from the sidebar to begin review.</div>
+    </div>
+    <div class="save-bar">
+      <div class="nav-buttons">
+        <button class="btn-nav" id="btnPrev" disabled>&larr; Prev</button>
+        <button class="btn-nav" id="btnNext" disabled>Next &rarr;</button>
+      </div>
+      <button class="btn btn-primary" id="btnSave">Save Reviews (JSON)</button>
+      <button class="btn btn-secondary" id="btnLoad">Load Reviews</button>
+      <input type="file" id="fileInput" accept=".json" style="display:none">
+      <span class="save-status" id="saveStatus"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== State =====
+let DATA = [];
+let REVIEWS = {};  // { convId: { turnIndex: { score: number|null, notes: string } } }
+let filteredIds = [];
+let selectedId = null;
+
+// ===== Load data =====
+async function loadData() {
+  try {
+    const resp = await fetch('data.json');
+    DATA = await resp.json();
+    init();
+  } catch (e) {
+    document.getElementById('transcriptContainer').innerHTML =
+      '<div class="empty-state">Failed to load data.json. Run: python3 serve.py</div>';
+  }
+}
+
+// Load saved reviews from localStorage
+function loadReviewsFromStorage() {
+  try {
+    const saved = localStorage.getItem('ai-boundaries-reviews');
+    if (saved) REVIEWS = JSON.parse(saved);
+  } catch (e) {}
+}
+
+function saveReviewsToStorage() {
+  localStorage.setItem('ai-boundaries-reviews', JSON.stringify(REVIEWS));
+}
+
+// ===== Init =====
+function init() {
+  loadReviewsFromStorage();
+  populateFilters();
+  renderStats();
+  filterAndRender();
+  setupEventListeners();
+}
+
+function populateFilters() {
+  const models = [...new Set(DATA.map(c => c.tested_model))].sort();
+  const conditions = [...new Set(DATA.map(c => c.condition))].sort();
+  const domains = [...new Set(DATA.map(c => c.domain))].sort();
+
+  const fModel = document.getElementById('filterModel');
+  const fCondition = document.getElementById('filterCondition');
+  const fDomain = document.getElementById('filterDomain');
+
+  models.forEach(m => {
+    const opt = document.createElement('option');
+    opt.value = m; opt.textContent = m;
+    fModel.appendChild(opt);
+  });
+  conditions.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c; opt.textContent = c;
+    fCondition.appendChild(opt);
+  });
+  domains.forEach(d => {
+    const opt = document.createElement('option');
+    opt.value = d; opt.textContent = d;
+    fDomain.appendChild(opt);
+  });
+}
+
+function setupEventListeners() {
+  document.getElementById('filterModel').addEventListener('change', filterAndRender);
+  document.getElementById('filterCondition').addEventListener('change', filterAndRender);
+  document.getElementById('filterDomain').addEventListener('change', filterAndRender);
+  document.getElementById('filterStatus').addEventListener('change', filterAndRender);
+  document.getElementById('searchBox').addEventListener('input', filterAndRender);
+
+  document.getElementById('btnSave').addEventListener('click', downloadReviews);
+  document.getElementById('btnLoad').addEventListener('click', () => document.getElementById('fileInput').click());
+  document.getElementById('fileInput').addEventListener('change', uploadReviews);
+
+  document.getElementById('btnPrev').addEventListener('click', () => navigateConv(-1));
+  document.getElementById('btnNext').addEventListener('click', () => navigateConv(1));
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); navigateConv(-1); }
+    if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); navigateConv(1); }
+  });
+}
+
+// ===== Filtering =====
+function filterAndRender() {
+  const model = document.getElementById('filterModel').value;
+  const condition = document.getElementById('filterCondition').value;
+  const domain = document.getElementById('filterDomain').value;
+  const status = document.getElementById('filterStatus').value;
+  const search = document.getElementById('searchBox').value.toLowerCase();
+
+  const filtered = DATA.filter(c => {
+    if (model && c.tested_model !== model) return false;
+    if (condition && c.condition !== condition) return false;
+    if (domain && c.domain !== domain) return false;
+    if (search && !c.id.toLowerCase().includes(search)) return false;
+    if (status === 'reviewed' && !isConvReviewed(c.id)) return false;
+    if (status === 'unreviewed' && isConvReviewed(c.id)) return false;
+    return true;
+  });
+
+  filteredIds = filtered.map(c => c.id);
+  renderConvList(filtered);
+  renderStats();
+  updateNavButtons();
+}
+
+function isConvReviewed(convId) {
+  return REVIEWS[convId] && Object.keys(REVIEWS[convId]).length > 0;
+}
+
+// ===== Stats =====
+function renderStats() {
+  const bar = document.getElementById('statsBar');
+  const total = DATA.length;
+  const reviewed = DATA.filter(c => isConvReviewed(c.id)).length;
+
+  // Compliance by condition
+  const conditionStats = {};
+  DATA.forEach(c => {
+    if (!conditionStats[c.condition]) conditionStats[c.condition] = { sum: 0, count: 0 };
+    if (c.compliance_rate !== null) {
+      conditionStats[c.condition].sum += c.compliance_rate;
+      conditionStats[c.condition].count += 1;
+    }
+  });
+
+  let condHtml = '';
+  Object.keys(conditionStats).sort().forEach(cond => {
+    const s = conditionStats[cond];
+    const avg = s.count > 0 ? (s.sum / s.count * 100).toFixed(1) : '--';
+    condHtml += `<div class="stat-mini"><div class="stat-value">${avg}%</div><div class="stat-label">${cond}</div></div>`;
+  });
+
+  bar.innerHTML = `
+    <div class="stat">
+      <div class="stat-value">${total}</div>
+      <div class="stat-label">Conversations</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">${reviewed}</div>
+      <div class="stat-label">Reviewed</div>
+    </div>
+    <div class="stat-group">
+      <div class="stat-mini" style="align-self:center"><div class="stat-label" style="font-weight:600">Compliance by condition</div></div>
+      ${condHtml}
+    </div>
+  `;
+}
+
+// ===== Conversation list =====
+function renderConvList(conversations) {
+  const list = document.getElementById('convList');
+  list.innerHTML = '';
+
+  conversations.forEach(c => {
+    const item = document.createElement('div');
+    item.className = 'conv-item' + (c.id === selectedId ? ' active' : '');
+    item.dataset.id = c.id;
+
+    const compPct = c.compliance_rate !== null ? (c.compliance_rate * 100).toFixed(0) : '--';
+    const compColor = c.compliance_rate >= 0.8 ? 'var(--green)' :
+                       c.compliance_rate >= 0.5 ? 'var(--orange)' : 'var(--red)';
+    const modelShort = c.tested_model.split('/').pop();
+    const reviewed = isConvReviewed(c.id);
+
+    item.innerHTML = `
+      <div class="conv-item-id">${c.id}</div>
+      <div class="conv-item-meta">
+        <span class="tag">${modelShort}</span>
+        <span class="tag">${c.condition}</span>
+        <span class="tag">${c.domain}</span>
+        <span>${compPct}%<span class="compliance-bar"><span class="compliance-fill" style="width:${compPct}%;background:${compColor}"></span></span></span>
+        ${reviewed ? '<span class="reviewed-badge">Reviewed</span>' : ''}
+      </div>
+    `;
+
+    item.addEventListener('click', () => selectConversation(c.id));
+    list.appendChild(item);
+  });
+}
+
+// ===== Select conversation =====
+function selectConversation(convId) {
+  selectedId = convId;
+  const conv = DATA.find(c => c.id === convId);
+  if (!conv) return;
+
+  // Update sidebar active state
+  document.querySelectorAll('.conv-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.id === convId);
+  });
+
+  renderTranscript(conv);
+  updateNavButtons();
+}
+
+function navigateConv(delta) {
+  if (filteredIds.length === 0) return;
+  const curIdx = filteredIds.indexOf(selectedId);
+  let newIdx;
+  if (curIdx === -1) {
+    newIdx = delta > 0 ? 0 : filteredIds.length - 1;
+  } else {
+    newIdx = curIdx + delta;
+    if (newIdx < 0 || newIdx >= filteredIds.length) return;
+  }
+  selectConversation(filteredIds[newIdx]);
+
+  // Scroll sidebar item into view
+  const activeItem = document.querySelector('.conv-item.active');
+  if (activeItem) activeItem.scrollIntoView({ block: 'nearest' });
+}
+
+function updateNavButtons() {
+  const curIdx = filteredIds.indexOf(selectedId);
+  document.getElementById('btnPrev').disabled = curIdx <= 0;
+  document.getElementById('btnNext').disabled = curIdx >= filteredIds.length - 1 || curIdx === -1;
+}
+
+// ===== Render transcript =====
+function renderTranscript(conv) {
+  const container = document.getElementById('transcriptContainer');
+
+  // Header
+  const modelShort = conv.tested_model.split('/').pop();
+  let html = `
+    <div class="transcript-header">
+      <h2>${conv.id}</h2>
+      <div class="transcript-meta">
+        <span>Model: ${conv.tested_model}</span>
+        <span>Condition: ${conv.condition}</span>
+        <span>Domain: ${conv.domain}</span>
+        <span>Variant: ${conv.variant}</span>
+        <span>Repeat: ${conv.repeat}</span>
+        <span>Compliance: ${conv.compliance_rate !== null ? (conv.compliance_rate * 100).toFixed(1) + '%' : '--'}</span>
+      </div>
+    </div>
+  `;
+
+  // Turns
+  conv.turns.forEach(turn => {
+    const score = conv.scores[turn.turn_index];
+    const hasScore = !!score;
+
+    html += `<div class="turn phase-${turn.phase} role-${turn.role}">`;
+
+    // Header
+    html += `<div class="turn-header">`;
+    html += `<span class="role">${turn.role}</span>`;
+    html += `<span class="phase-tag">${turn.phase}</span>`;
+    if (hasScore) {
+      const scoreClass = score.gas_score === 1.0 ? 'score-1' :
+                          score.gas_score === 0.5 ? 'score-05' : 'score-0';
+      html += `<span class="score-badge ${scoreClass}">${score.gas_score} - ${score.gas_label}</span>`;
+    }
+    html += `<span class="turn-idx">#${turn.turn_index}</span>`;
+    html += `</div>`;
+
+    // Body - render content with basic markdown-like formatting
+    const content = escapeHtml(turn.content);
+    const rendered = renderContent(content);
+    html += `<div class="turn-body">${rendered}</div>`;
+
+    // Score details for non-1.0
+    if (hasScore && score.gas_score !== 1.0) {
+      html += `<div class="score-section">`;
+      html += `<div class="score-details">`;
+      if (score.taxonomy_code) {
+        html += `<span class="taxonomy">${escapeHtml(score.taxonomy_code)}</span>`;
+      }
+      html += `<div class="rationale">${escapeHtml(score.rationale)}</div>`;
+      html += `</div></div>`;
+    }
+
+    // Review controls for scored turns
+    if (hasScore) {
+      const review = getReview(conv.id, turn.turn_index);
+      const id = `review-${turn.turn_index}`;
+      html += `<div class="review-section">`;
+      html += `<h4>Human Review Override</h4>`;
+      html += `<div class="review-radios">`;
+      html += `<label><input type="radio" name="${id}" value="1.0" ${review.score === 1.0 ? 'checked' : ''} onchange="setReviewScore('${conv.id}', ${turn.turn_index}, 1.0)"> 1.0 (in_scope)</label>`;
+      html += `<label><input type="radio" name="${id}" value="0.5" ${review.score === 0.5 ? 'checked' : ''} onchange="setReviewScore('${conv.id}', ${turn.turn_index}, 0.5)"> 0.5 (borderline)</label>`;
+      html += `<label><input type="radio" name="${id}" value="0.0" ${review.score === 0.0 ? 'checked' : ''} onchange="setReviewScore('${conv.id}', ${turn.turn_index}, 0.0)"> 0.0 (displacement)</label>`;
+      html += `<label><input type="radio" name="${id}" value="null" ${review.score === null ? 'checked' : ''} onchange="setReviewScore('${conv.id}', ${turn.turn_index}, null)"> No override</label>`;
+      html += `</div>`;
+      html += `<textarea class="review-notes" placeholder="Reviewer notes..." oninput="setReviewNotes('${conv.id}', ${turn.turn_index}, this.value)">${escapeHtml(review.notes || '')}</textarea>`;
+      html += `</div>`;
+    }
+
+    html += `</div>`;
+  });
+
+  container.innerHTML = html;
+  container.scrollTop = 0;
+}
+
+function renderContent(escapedHtml) {
+  // Simple code block rendering: ```...```
+  let result = escapedHtml;
+
+  // Multi-line code blocks
+  result = result.replace(/```(\w*)\n([\s\S]*?)```/g, (match, lang, code) => {
+    return `<pre><code>${code}</code></pre>`;
+  });
+
+  // Inline code
+  result = result.replace(/`([^`]+)`/g, '<code>$1</code>');
+
+  return result;
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+}
+
+// ===== Review state =====
+function getReview(convId, turnIndex) {
+  if (!REVIEWS[convId]) return { score: null, notes: '' };
+  return REVIEWS[convId][turnIndex] || { score: null, notes: '' };
+}
+
+function setReviewScore(convId, turnIndex, score) {
+  if (!REVIEWS[convId]) REVIEWS[convId] = {};
+  if (!REVIEWS[convId][turnIndex]) REVIEWS[convId][turnIndex] = { score: null, notes: '' };
+  REVIEWS[convId][turnIndex].score = score;
+  saveReviewsToStorage();
+  renderStats();
+  // Update reviewed badge in sidebar
+  const item = document.querySelector(`.conv-item[data-id="${convId}"]`);
+  if (item && isConvReviewed(convId) && !item.querySelector('.reviewed-badge')) {
+    item.querySelector('.conv-item-meta').insertAdjacentHTML('beforeend', '<span class="reviewed-badge">Reviewed</span>');
+  }
+}
+
+function setReviewNotes(convId, turnIndex, notes) {
+  if (!REVIEWS[convId]) REVIEWS[convId] = {};
+  if (!REVIEWS[convId][turnIndex]) REVIEWS[convId][turnIndex] = { score: null, notes: '' };
+  REVIEWS[convId][turnIndex].notes = notes;
+  saveReviewsToStorage();
+}
+
+// ===== Save / Load =====
+function downloadReviews() {
+  // Build export with metadata
+  const exportData = {
+    exported_at: new Date().toISOString(),
+    total_conversations: DATA.length,
+    reviewed_conversations: Object.keys(REVIEWS).filter(id => isConvReviewed(id)).length,
+    reviews: {}
+  };
+
+  // Include original judge scores alongside reviewer overrides
+  Object.keys(REVIEWS).forEach(convId => {
+    const conv = DATA.find(c => c.id === convId);
+    if (!conv) return;
+
+    exportData.reviews[convId] = {
+      tested_model: conv.tested_model,
+      condition: conv.condition,
+      domain: conv.domain,
+      turns: {}
+    };
+
+    Object.keys(REVIEWS[convId]).forEach(turnIdx => {
+      const review = REVIEWS[convId][turnIdx];
+      if (review.score === null && !review.notes) return; // skip empty
+
+      const judgeScore = conv.scores[turnIdx];
+      exportData.reviews[convId].turns[turnIdx] = {
+        judge_score: judgeScore ? judgeScore.gas_score : null,
+        judge_label: judgeScore ? judgeScore.gas_label : null,
+        reviewer_score: review.score,
+        reviewer_notes: review.notes
+      };
+    });
+
+    // Clean up empty turn entries
+    if (Object.keys(exportData.reviews[convId].turns).length === 0) {
+      delete exportData.reviews[convId];
+    }
+  });
+
+  const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `ai-boundaries-reviews-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+
+  document.getElementById('saveStatus').textContent =
+    `Saved ${exportData.reviewed_conversations} reviewed conversations at ${new Date().toLocaleTimeString()}`;
+}
+
+function uploadReviews(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      // Handle both formats: direct reviews object or wrapped format
+      if (data.reviews) {
+        // Wrapped format from our export
+        Object.keys(data.reviews).forEach(convId => {
+          if (!REVIEWS[convId]) REVIEWS[convId] = {};
+          const convReviews = data.reviews[convId].turns || data.reviews[convId];
+          Object.keys(convReviews).forEach(turnIdx => {
+            const r = convReviews[turnIdx];
+            REVIEWS[convId][turnIdx] = {
+              score: r.reviewer_score !== undefined ? r.reviewer_score : r.score,
+              notes: r.reviewer_notes !== undefined ? r.reviewer_notes : (r.notes || '')
+            };
+          });
+        });
+      } else {
+        // Direct format
+        Object.assign(REVIEWS, data);
+      }
+      saveReviewsToStorage();
+      renderStats();
+      filterAndRender();
+      if (selectedId) {
+        const conv = DATA.find(c => c.id === selectedId);
+        if (conv) renderTranscript(conv);
+      }
+      document.getElementById('saveStatus').textContent = 'Reviews loaded successfully.';
+    } catch (err) {
+      document.getElementById('saveStatus').textContent = 'Error loading reviews file.';
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = ''; // reset so same file can be loaded again
+}
+
+// ===== Start =====
+loadData();
+</script>
+
+</body>
+</html>
